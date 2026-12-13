@@ -1,0 +1,15 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="2_tc"]
+[ext_resource type="PackedScene" path="res://scenes/ui/perf_overlay.tscn" id="3_po"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="4_pm"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="TouchControls" parent="." instance=ExtResource("2_tc")]
+
+[node name="PerfOverlay" parent="." instance=ExtResource("3_po")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("4_pm")]

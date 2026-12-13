@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="GraphicsPresetResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/graphics_preset_resource.gd" id="1_gpr"]
+
+[resource]
+script = ExtResource("1_gpr")
+preset_name = "Battery Saver"
+preset_id = 0
+resolution_scale = 0.6
+dynamic_res_enabled = true
+dynamic_res_min = 0.5
+dynamic_res_max = 0.65
+scaling_mode = 0
+shadow_enabled = false
+shadow_quality = 0
+shadow_atlas_size = 1024
+shadow_splits = 1
+shadow_distance = 0.0
+draw_distance = 140.0
+lod_bias = 4.0
+texture_quality = 0
+anti_aliasing = 0
+crowd_density = 0.25
+traffic_density = 0.25
+foliage_density = 0.2
+lighting_quality = 0
+post_processing = 0
+fps_cap = 30

@@ -1,0 +1,6 @@
+{
+  "name": "District Zero - Godot 4.x Project",
+  "description": "Mobile-first open-world life and crime simulation Godot 4.x Phase 1 project workspace.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

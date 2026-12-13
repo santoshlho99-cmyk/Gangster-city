@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="GraphicsPresetResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/graphics_preset_resource.gd" id="1_gpr"]
+
+[resource]
+script = ExtResource("1_gpr")
+preset_name = "Desktop High"
+preset_id = 4
+resolution_scale = 1.0
+dynamic_res_enabled = false
+dynamic_res_min = 1.0
+dynamic_res_max = 1.0
+scaling_mode = 1
+shadow_enabled = true
+shadow_quality = 3
+shadow_atlas_size = 4096
+shadow_splits = 4
+shadow_distance = 160.0
+draw_distance = 600.0
+lod_bias = 0.5
+texture_quality = 2
+anti_aliasing = 3
+crowd_density = 1.0
+traffic_density = 1.0
+foliage_density = 1.0
+lighting_quality = 4
+post_processing = 3
+fps_cap = 120

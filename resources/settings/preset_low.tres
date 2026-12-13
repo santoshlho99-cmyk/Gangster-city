@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="GraphicsPresetResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/graphics_preset_resource.gd" id="1_gpr"]
+
+[resource]
+script = ExtResource("1_gpr")
+preset_name = "Low"
+preset_id = 1
+resolution_scale = 0.75
+dynamic_res_enabled = true
+dynamic_res_min = 0.65
+dynamic_res_max = 0.8
+scaling_mode = 0
+shadow_enabled = true
+shadow_quality = 1
+shadow_atlas_size = 1024
+shadow_splits = 1
+shadow_distance = 35.0
+draw_distance = 200.0
+lod_bias = 2.5
+texture_quality = 1
+anti_aliasing = 0
+crowd_density = 0.4
+traffic_density = 0.4
+foliage_density = 0.4
+lighting_quality = 1
+post_processing = 1
+fps_cap = 30
