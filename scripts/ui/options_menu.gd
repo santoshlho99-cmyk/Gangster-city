@@ -3,6 +3,8 @@ extends Control
 
 signal closed()
 
+const FPS_CAPS: Array = [30, 45, 60, 120, 0]
+
 var _preset_opt: OptionButton
 var _res_slider: HSlider
 var _drs_check: CheckBox
@@ -46,22 +48,23 @@ var _syncing_ui: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	theme = UITheme.get_theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
 	_sync_from_settings()
 
 func _build_ui() -> void:
 	var bg: ColorRect = ColorRect.new()
-	bg.color = Color(0.05, 0.06, 0.09, 0.94)
+	bg.color = Color(0.03, 0.05, 0.08, 0.94)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 40)
-	margin.add_theme_constant_override("margin_right", 40)
-	margin.add_theme_constant_override("margin_top", 28)
-	margin.add_theme_constant_override("margin_bottom", 28)
+	margin.add_theme_constant_override("margin_left", 32)
+	margin.add_theme_constant_override("margin_right", 32)
+	margin.add_theme_constant_override("margin_top", 24)
+	margin.add_theme_constant_override("margin_bottom", 24)
 	add_child(margin)
 
 	var root_vbox: VBoxContainer = VBoxContainer.new()
@@ -71,8 +74,8 @@ func _build_ui() -> void:
 	var header: HBoxContainer = HBoxContainer.new()
 	root_vbox.add_child(header)
 	var title: Label = Label.new()
-	title.text = "OPTIONS"
-	title.add_theme_font_size_override("font_size", 28)
+	title.text = "OPTIONS & OPTIMIZATION"
+	title.add_theme_font_size_override("font_size", 26)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 
@@ -94,15 +97,18 @@ func _build_ui() -> void:
 	reset_btn.text = "Reset Defaults"
 	reset_btn.custom_minimum_size = Vector2(160, 48)
 	reset_btn.pressed.connect(func() -> void:
+		AudioManager.play_ui("click")
 		SettingsManager.reset_to_defaults()
 		_sync_from_settings()
 	)
 	footer.add_child(reset_btn)
 
 	var back_btn: Button = Button.new()
-	back_btn.text = "Back"
-	back_btn.custom_minimum_size = Vector2(140, 48)
+	back_btn.text = "Done"
+	back_btn.custom_minimum_size = Vector2(150, 48)
+	UITheme.make_accent_button(back_btn)
 	back_btn.pressed.connect(func() -> void:
+		AudioManager.play_ui("click")
 		SettingsManager.save_settings()
 		closed.emit()
 		queue_free()
@@ -113,13 +119,22 @@ func _make_scroll_page(tabs: TabContainer, title: String) -> VBoxContainer:
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.name = title
 	tabs.add_child(scroll)
+
+	var pad: MarginContainer = MarginContainer.new()
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.add_theme_constant_override("margin_left", 12)
+	pad.add_theme_constant_override("margin_right", 12)
+	pad.add_theme_constant_override("margin_top", 12)
+	pad.add_theme_constant_override("margin_bottom", 12)
+	scroll.add_child(pad)
+
 	var box: VBoxContainer = VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 10)
-	scroll.add_child(box)
+	pad.add_child(box)
 	return box
 
-func _add_option_row(parent: VBoxContainer, label_txt: String, items: Array[String], on_select: Callable) -> OptionButton:
+func _add_option_row(parent: VBoxContainer, label_txt: String, items: Array, on_select: Callable) -> OptionButton:
 	var row: HBoxContainer = HBoxContainer.new()
 	parent.add_child(row)
 	var lbl: Label = Label.new()
@@ -128,11 +143,12 @@ func _add_option_row(parent: VBoxContainer, label_txt: String, items: Array[Stri
 	row.add_child(lbl)
 
 	var opt: OptionButton = OptionButton.new()
-	opt.custom_minimum_size = Vector2(220, 42)
-	for it: String in items:
-		opt.add_item(it)
+	opt.custom_minimum_size = Vector2(220, 44)
+	for it: Variant in items:
+		opt.add_item(String(it))
 	opt.item_selected.connect(func(idx: int) -> void:
 		if not _syncing_ui:
+			AudioManager.play_ui("click")
 			on_select.call(idx)
 	)
 	row.add_child(opt)
@@ -152,7 +168,7 @@ func _add_slider_row(parent: VBoxContainer, label_txt: String, min_v: float, max
 	row.add_child(val_lbl)
 
 	var slider: HSlider = HSlider.new()
-	slider.custom_minimum_size = Vector2(240, 36)
+	slider.custom_minimum_size = Vector2(220, 38)
 	slider.min_value = min_v
 	slider.max_value = max_v
 	slider.step = step_v
@@ -173,9 +189,10 @@ func _add_check_row(parent: VBoxContainer, label_txt: String, on_toggle: Callabl
 	row.add_child(lbl)
 
 	var chk: CheckBox = CheckBox.new()
-	chk.custom_minimum_size = Vector2(48, 42)
+	chk.custom_minimum_size = Vector2(54, 44)
 	chk.toggled.connect(func(on: bool) -> void:
 		if not _syncing_ui:
+			AudioManager.play_ui("click")
 			on_toggle.call(on)
 	)
 	row.add_child(chk)
@@ -194,7 +211,7 @@ func _build_graphics_tab(tabs: TabContainer) -> void:
 	_shadow_check = _add_check_row(box, "Sun Shadows Enabled", func(v: bool) -> void: _set_gfx("shadow_enabled", v))
 	_shadow_q_opt = _add_option_row(box, "Shadow Quality", ["Off", "Hard", "Soft Low", "Soft Medium"], func(idx: int) -> void: _set_gfx("shadow_quality", idx))
 	_draw_dist_slider = _add_slider_row(box, "Draw Distance (m)", 100.0, 650.0, 20.0, func(v: float) -> void: _set_gfx("draw_distance", v))
-	_lod_slider = _add_slider_row(box, "LOD Bias (Higher = Aggressive)", 0.25, 5.0, 0.25, func(v: float) -> void: _set_gfx("lod_bias", v))
+	_lod_slider = _add_slider_row(box, "LOD Bias (Higher = Faster)", 0.25, 5.0, 0.25, func(v: float) -> void: _set_gfx("lod_bias", v))
 	_tex_opt = _add_option_row(box, "Texture Quality", ["Quarter", "Half", "Full"], func(idx: int) -> void: _set_gfx("texture_quality", idx))
 	_aa_opt = _add_option_row(box, "Anti-Aliasing", ["None", "FXAA", "MSAA 2x", "MSAA 4x"], func(idx: int) -> void: _set_gfx("anti_aliasing", idx))
 	_crowd_slider = _add_slider_row(box, "Crowd Density", 0.0, 1.0, 0.05, func(v: float) -> void: _set_gfx("crowd_density", v))
@@ -203,8 +220,7 @@ func _build_graphics_tab(tabs: TabContainer) -> void:
 	_lighting_opt = _add_option_row(box, "Lighting Quality", ["Sun Only", "1 Local", "2 Local", "4 Local", "8 Local"], func(idx: int) -> void: _set_gfx("lighting_quality", idx))
 	_pp_opt = _add_option_row(box, "Post-Processing", ["None", "Tonemap Only", "Bloom Low", "Bloom High"], func(idx: int) -> void: _set_gfx("post_processing", idx))
 	_fps_opt = _add_option_row(box, "FPS Cap", ["30 FPS", "45 FPS", "60 FPS", "120 FPS", "Unlimited"], func(idx: int) -> void:
-		var caps: Array[int] = [30, 45, 60, 120, 0]
-		_set_gfx("fps_cap", caps[idx])
+		_set_gfx("fps_cap", int(FPS_CAPS[idx]))
 	)
 
 func _build_controls_tab(tabs: TabContainer) -> void:
@@ -261,7 +277,7 @@ func _sync_from_settings() -> void:
 	_pp_opt.select(int(g.get("post_processing", 2)))
 
 	var fps_val: int = int(g.get("fps_cap", 60))
-	var fps_idx: int = [30, 45, 60, 120, 0].find(fps_val)
+	var fps_idx: int = FPS_CAPS.find(fps_val)
 	_fps_opt.select(fps_idx if fps_idx >= 0 else 2)
 
 	var c: Dictionary = SettingsManager.data["controls"]

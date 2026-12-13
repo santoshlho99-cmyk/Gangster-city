@@ -1,0 +1,95 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/vehicle_controller.gd" id="1_vc"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_car"]
+size = Vector3(2.0, 1.25, 4.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_chassis"]
+size = Vector3(1.95, 0.72, 4.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_paint"]
+albedo_color = Color(0.18, 0.52, 0.82, 1)
+metallic = 0.25
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_cabin"]
+size = Vector3(1.65, 0.58, 2.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glass"]
+albedo_color = Color(0.08, 0.11, 0.16, 1)
+roughness = 0.15
+
+[sub_resource type="BoxMesh" id="BoxMesh_light"]
+size = Vector3(0.32, 0.16, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_light"]
+albedo_color = Color(0.85, 0.85, 0.78, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wheel"]
+top_radius = 0.36
+bottom_radius = 0.36
+height = 0.24
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tire"]
+albedo_color = Color(0.1, 0.1, 0.12, 1)
+roughness = 0.85
+
+[node name="VehicleSedan" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+floor_max_angle = 0.65
+script = ExtResource("1_vc")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+shape = SubResource("BoxShape3D_car")
+
+[node name="BodyVisual" type="Node3D" parent="."]
+
+[node name="ChassisMesh" type="MeshInstance3D" parent="BodyVisual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+mesh = SubResource("BoxMesh_chassis")
+surface_material_override/0 = SubResource("StandardMaterial3D_paint")
+
+[node name="CabinMesh" type="MeshInstance3D" parent="BodyVisual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.24, 0.15)
+mesh = SubResource("BoxMesh_cabin")
+surface_material_override/0 = SubResource("StandardMaterial3D_glass")
+
+[node name="HeadlightL" type="MeshInstance3D" parent="BodyVisual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.66, 0.65, -2.1)
+mesh = SubResource("BoxMesh_light")
+surface_material_override/0 = SubResource("StandardMaterial3D_light")
+
+[node name="HeadlightR" type="MeshInstance3D" parent="BodyVisual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 0.65, -2.1)
+mesh = SubResource("BoxMesh_light")
+surface_material_override/0 = SubResource("StandardMaterial3D_light")
+
+[node name="WheelFL" type="MeshInstance3D" parent="BodyVisual"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, -0.96, 0.36, -1.35)
+mesh = SubResource("CylinderMesh_wheel")
+surface_material_override/0 = SubResource("StandardMaterial3D_tire")
+
+[node name="WheelFR" type="MeshInstance3D" parent="BodyVisual"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0.96, 0.36, -1.35)
+mesh = SubResource("CylinderMesh_wheel")
+surface_material_override/0 = SubResource("StandardMaterial3D_tire")
+
+[node name="WheelRL" type="MeshInstance3D" parent="BodyVisual"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, -0.96, 0.36, 1.35)
+mesh = SubResource("CylinderMesh_wheel")
+surface_material_override/0 = SubResource("StandardMaterial3D_tire")
+
+[node name="WheelRR" type="MeshInstance3D" parent="BodyVisual"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0.96, 0.36, 1.35)
+mesh = SubResource("CylinderMesh_wheel")
+surface_material_override/0 = SubResource("StandardMaterial3D_tire")
+
+[node name="ExitLeft" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.3, 0)
+
+[node name="ExitRight" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0.3, 0)

@@ -114,6 +114,12 @@ func register_scene_targets(cam: Camera3D, sun: DirectionalLight3D, world_env: W
 	apply_graphics()
 	apply_gameplay()
 
+func register_camera(cam: Camera3D) -> void:
+	_active_camera = cam
+	if is_instance_valid(_active_camera):
+		_active_camera.far = float(get_value("graphics", "draw_distance", 280.0))
+		_active_camera.fov = float(get_value("gameplay", "camera_fov", 70.0))
+
 func apply_all() -> void:
 	apply_graphics()
 	apply_gameplay()
@@ -139,14 +145,15 @@ func apply_graphics() -> void:
 
 	vp.mesh_lod_threshold = float(gfx.get("lod_bias", 1.5))
 
-	var tex_q: int = int(gfx.get("texture_quality", SettingsSchema.TextureQuality.FULL))
-	match tex_q:
-		SettingsSchema.TextureQuality.QUARTER:
-			vp.texture_mipmap_bias = 2.0
-		SettingsSchema.TextureQuality.HALF:
-			vp.texture_mipmap_bias = 1.0
-		_:
-			vp.texture_mipmap_bias = 0.0
+	if "texture_mipmap_bias" in vp:
+		var tex_q: int = int(gfx.get("texture_quality", SettingsSchema.TextureQuality.FULL))
+		match tex_q:
+			SettingsSchema.TextureQuality.QUARTER:
+				vp.set("texture_mipmap_bias", 2.0)
+			SettingsSchema.TextureQuality.HALF:
+				vp.set("texture_mipmap_bias", 1.0)
+			_:
+				vp.set("texture_mipmap_bias", 0.0)
 
 	var aa: int = int(gfx.get("anti_aliasing", SettingsSchema.AntiAliasingMode.FXAA))
 	match aa:

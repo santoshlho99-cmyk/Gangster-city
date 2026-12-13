@@ -26,6 +26,7 @@ var _mouse_captured: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_physics_priority = 1000
 	_register_default_actions()
 	if SettingsManager.is_mobile_platform():
 		_set_active_device(ActiveDevice.TOUCH)
@@ -34,16 +35,13 @@ func _ready() -> void:
 	apply_control_settings(SettingsManager.data.get("controls", {}))
 
 func _physics_process(_delta: float) -> void:
-	call_deferred("_clear_virtual_just_pressed")
-
-func _clear_virtual_just_pressed() -> void:
 	_virtual_just_pressed.clear()
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		if input_mode == SettingsSchema.InputMode.AUTO:
 			_set_active_device(ActiveDevice.TOUCH)
-	elif event is InputEventKey or event is InputEventMouseButton:
+	elif event is InputEventKey or (event is InputEventMouseButton and event.device != -1):
 		if input_mode == SettingsSchema.InputMode.AUTO:
 			_set_active_device(ActiveDevice.KBM)
 	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.2):

@@ -4,17 +4,32 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Check, Copy, FileCode2, FolderTree } from 'lucide-react';
+import JSZip from 'jszip';
+import { Check, Copy, Download, FileCode2, FolderTree } from 'lucide-react';
 
 const godotFiles = import.meta.glob(
   ['/project.godot', '/scripts/**/*.gd', '/scenes/**/*.tscn', '/resources/**/*.tres'],
   { query: '?raw', import: 'default', eager: true }
 ) as Record<string, string>;
 
+const PLACEHOLDER_DIRS = [
+  'scenes/vehicles',
+  'scenes/npcs',
+  'scenes/missions',
+  'scripts/systems',
+  'scripts/ai',
+  'resources/missions',
+  'resources/vehicles',
+  'resources/npcs',
+  'assets/placeholders',
+  'addons',
+];
+
 export default function App() {
   const paths = useMemo(() => Object.keys(godotFiles).sort(), []);
   const [selectedPath, setSelectedPath] = useState<string>(paths[0] ?? '/project.godot');
   const [copied, setCopied] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   const selectedContent = godotFiles[selectedPath] ?? '';
 
@@ -28,6 +43,31 @@ export default function App() {
     }
   };
 
+  const handleDownloadZip = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      const zip = new JSZip();
+      for (const [filePath, content] of Object.entries(godotFiles)) {
+        zip.file(filePath.replace(/^\//, ''), content);
+      }
+      for (const dir of PLACEHOLDER_DIRS) {
+        zip.file(`${dir}/.gitkeep`, '');
+      }
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'district-zero-godot4.zip';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
     <div className="flex h-screen w-screen flex-col bg-slate-950 text-slate-100">
       <header className="flex items-center justify-between border-b border-slate-800 px-5 py-3">
@@ -35,13 +75,22 @@ export default function App() {
           <FolderTree className="h-5 w-5 text-sky-400" />
           <div>
             <h1 className="text-sm font-semibold tracking-wide text-slate-100">
-              DISTRICT ZERO — Godot 4.x Phase 1 Project
+              DISTRICT ZERO — Godot 4.x 3D Open-World &amp; Life Sim
             </h1>
             <p className="text-xs text-slate-400">
-              {paths.length} project files created in workspace root (res://)
+              {paths.length} project files in workspace root (res://)
             </p>
           </div>
         </div>
+        <button
+          type="button"
+          onClick={handleDownloadZip}
+          disabled={downloading}
+          className="flex items-center gap-2 rounded-md bg-sky-500 px-3.5 py-2 text-xs font-medium text-slate-950 transition hover:bg-sky-400 disabled:opacity-60"
+        >
+          <Download className="h-4 w-4" />
+          {downloading ? 'Packaging ZIP...' : 'Download Project (.zip)'}
+        </button>
       </header>
 
       <div className="flex min-h-0 flex-1">
